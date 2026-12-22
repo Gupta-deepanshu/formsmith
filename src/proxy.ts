@@ -2,9 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Next 16 proxy (formerly middleware): refreshes the Supabase session on each request so
- * Server Components always see a valid access token, and redirects signed-out visitors
- * away from owner pages.
+ * Next 16 proxy (formerly middleware): refreshes the Supabase session on the routes in
+ * `config.matcher` so Server Components always see a valid access token, and redirects
+ * signed-out visitors away from owner pages.
  *
  * Kept self-contained (no app module imports) as the proxy docs recommend.
  */
@@ -48,8 +48,13 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
+/**
+ * Only the routes whose server code reads the session (owner pages, public forms, API
+ * routes, the auth callback, sign-in). The landing page, /demo and /try read it only in
+ * the browser, where the Supabase client refreshes tokens itself, so running the proxy
+ * there just cost a function call per visit (and per prefetch). Static files, images and
+ * _next assets never match these paths.
+ */
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
-  ],
+  matcher: ["/forms/:path*", "/f/:path*", "/api/:path*", "/auth/:path*", "/sign-in"],
 };
