@@ -26,6 +26,12 @@ export const AI_TIMEOUTS = {
   totalMs: 55_000,
 } as const;
 
+/**
+ * Output token caps. Generous on purpose: Gemini Flash counts its thinking towards the limit
+ * and a large generated form is a few thousand tokens, so these only stop a runaway response.
+ */
+export const AI_MAX_OUTPUT_TOKENS = { generate: 16_384, edit: 8_192 } as const;
+
 const COOLDOWN_MS = 2 * 60_000;
 /** Per server instance (module state). Good enough: it only changes the order we try models in. */
 let primaryCooldownUntil = 0;
