@@ -4,6 +4,7 @@ import { repairForm } from "@/core/ai/repair";
 import { AI_LIMITS, AiFormSchema } from "@/core/ai/schemas";
 import { createClient } from "@/lib/supabase/server";
 import {
+  AI_MAX_OUTPUT_TOKENS,
   AI_TIMEOUTS,
   AiTimeoutError,
   describeAiError,
@@ -97,6 +98,7 @@ export async function POST(request: Request) {
           system: GENERATE_SYSTEM,
           prompt: generatePrompt(body.data.description),
           output: Output.object({ schema: AiFormSchema }),
+          maxOutputTokens: AI_MAX_OUTPUT_TOKENS.generate,
           // With a fallback available, switching models beats the SDK's backoff retries.
           maxRetries: choice.isLast ? 1 : 0,
           abortSignal: attempt.signal,

@@ -5,6 +5,7 @@ import { applyAiEdit } from "@/core/ai/edit";
 import { AI_LIMITS, AiEditSchema } from "@/core/ai/schemas";
 import { createClient } from "@/lib/supabase/server";
 import {
+  AI_MAX_OUTPUT_TOKENS,
   AI_TIMEOUTS,
   describeAiError,
   isAiConfigured,
@@ -75,6 +76,7 @@ export async function POST(request: Request) {
           system: EDIT_SYSTEM,
           prompt: editPrompt(body.data.instruction, body.data.form),
           output: Output.object({ schema: AiEditSchema }),
+          maxOutputTokens: AI_MAX_OUTPUT_TOKENS.edit,
           // With a fallback available, switching models beats the SDK's backoff retries.
           maxRetries: choice.isLast ? 1 : 0,
           abortSignal: signal,
